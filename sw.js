@@ -25,14 +25,16 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-First com fallback offline para sempre carregar atualizações instantaneamente quando online
+// Network-First com revalidação (ETag) e fallback offline: garante atualizações imediatas no PC e celular
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    fetch(event.request)
+    fetch(event.request, { cache: 'no-cache' })
       .then((response) => {
-        const clone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        if (response && response.ok) {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
         return response;
       })
       .catch(() => caches.match(event.request))
