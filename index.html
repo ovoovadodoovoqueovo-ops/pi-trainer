@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0d14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pi Trainer" />
+  <title>Pi Trainer — Memorize os Números de π</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="stylesheet" href="styles.css?v=4" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabeçalho + Navegação de Abas + Controles de Som -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="pi-logo" aria-hidden="true">π</span>
+        <div class="brand-text">
+          <h1>Pi Trainer</h1>
+          <span class="subtitle">Cores &amp; Sons</span>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Modo do aplicativo">
+        <button id="tab-practice" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-practice">
+          ⌨️ Praticar
+        </button>
+        <button id="tab-cheat" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-cheat">
+          📖 Colinha
+        </button>
+      </nav>
+
+      <div class="audio-controls">
+        <button id="btn-sound-mode" class="sound-mode-btn" type="button" title="Alternar entre Sons Variados (novos) e Notas Clássicas (antigo)">
+          🎛️ Variados
+        </button>
+        <button id="btn-sound" class="icon-btn" type="button" title="Ativar/Desativar som" aria-label="Alternar som">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- ABA 1: PRATICAR -->
+    <main id="panel-practice" class="panel active" role="tabpanel" aria-labelledby="tab-practice">
+      <!-- Seletor de Modo: Valendo Recorde vs Treino Livre escolhendo casa -->
+      <section class="practice-mode-bar" aria-label="Modo de prática">
+        <div class="mode-switch" role="group" aria-label="Escolher modo de jogo">
+          <button type="button" id="mode-challenge" class="mode-pill active">
+            🏆 Desafio (1ª casa)
+          </button>
+          <button type="button" id="mode-training" class="mode-pill">
+            🎯 Treinar Casa...
+          </button>
+        </div>
+
+        <!-- Controles do Modo Treino Livre (aparece quando selecionado) -->
+        <div id="training-controls" class="training-controls hidden">
+          <label for="start-pos-input" class="training-label">Começar da casa:</label>
+          <div class="stepper-group">
+            <button type="button" id="btn-step-down" class="step-btn" title="Voltar 5 casas">-5</button>
+            <input id="start-pos-input" class="start-pos-input" type="number" min="1" max="1000" value="11" inputmode="numeric" />
+            <button type="button" id="btn-step-up" class="step-btn" title="Avançar 5 casas">+5</button>
+          </div>
+          <button type="button" id="btn-jump-record" class="jump-record-btn hidden" title="Começar logo após seu recorde atual">
+            Ir p/ Recorde
+          </button>
+        </div>
+      </section>
+
+      <!-- Placar + Cronômetro -->
+      <section class="stats-row" aria-label="Pontuação e tempo">
+        <div class="stat-card">
+          <span id="score-label" class="stat-label">Casas</span>
+          <strong id="current-score" class="stat-value">0</strong>
+        </div>
+        <div id="timer-card" class="stat-card timer">
+          <span class="stat-label">⏱ Tempo</span>
+          <strong id="timer-display" class="stat-value timer-value">00:00.0</strong>
+        </div>
+        <div id="best-card" class="stat-card best">
+          <div class="best-meta">
+            <span class="stat-label">🏆 Recorde</span>
+            <span id="best-time" class="best-time"></span>
+          </div>
+          <strong id="best-score" class="stat-value">0</strong>
+        </div>
+      </section>
+
+      <!-- Visor da sequência digitada -->
+      <section id="sequence-box" class="sequence-box" aria-live="polite">
+        <div class="sequence-header">
+          <span id="next-position-label" class="position-badge">Digite a 1ª casa após 3,</span>
+          <span id="rule-badge" class="mode-badge" title="Se errar um dígito, apita e volta ao início imediatamente">⚡ Reinicia ao errar</span>
+        </div>
+
+        <div id="digits-track" class="digits-track">
+          <span id="pi-prefix" class="pi-prefix">3,</span>
+          <div id="context-digits" class="context-digits hidden" title="Últimas casas anteriores para referência"></div>
+          <div id="typed-digits" class="typed-digits"></div>
+          <span id="cursor-slot" class="cursor-slot" aria-hidden="true">?</span>
+        </div>
+      </section>
+
+      <!-- Alerta de erro / dica (não bloqueia digitação) -->
+      <div id="feedback-banner" class="feedback-banner hidden" role="alert"></div>
+
+      <!-- Teclado numérico no formato de teclado físico de computador (Numpad: 7-8-9 em cima) -->
+      <section class="numpad-wrapper" aria-label="Teclado numérico estilo PC">
+        <div class="numpad-grid">
+          <!-- Linha superior: 7 8 9 -->
+          <button type="button" class="num-key" data-digit="7">
+            <span class="key-num">7</span>
+            <span class="key-note">Sino</span>
+          </button>
+          <button type="button" class="num-key" data-digit="8">
+            <span class="key-num">8</span>
+            <span class="key-note">Bolha</span>
+          </button>
+          <button type="button" class="num-key" data-digit="9">
+            <span class="key-num">9</span>
+            <span class="key-note">Cristal</span>
+          </button>
+
+          <!-- Linha do meio: 4 5 6 (5 com relevo tátil de teclado físico) -->
+          <button type="button" class="num-key" data-digit="4">
+            <span class="key-num">4</span>
+            <span class="key-note">8-Bit</span>
+          </button>
+          <button type="button" class="num-key has-bump" data-digit="5">
+            <span class="key-num">5</span>
+            <span class="key-note">Vibra</span>
+            <span class="tactile-bump" aria-hidden="true"></span>
+          </button>
+          <button type="button" class="num-key" data-digit="6">
+            <span class="key-num">6</span>
+            <span class="key-note">Zap</span>
+          </button>
+
+          <!-- Linha inferior: 1 2 3 -->
+          <button type="button" class="num-key" data-digit="1">
+            <span class="key-num">1</span>
+            <span class="key-note">Baixo</span>
+          </button>
+          <button type="button" class="num-key" data-digit="2">
+            <span class="key-num">2</span>
+            <span class="key-note">Madeira</span>
+          </button>
+          <button type="button" class="num-key" data-digit="3">
+            <span class="key-num">3</span>
+            <span class="key-note">Órgão</span>
+          </button>
+
+          <!-- Base do Numpad físico: tecla 0 larga (2 colunas) + Reiniciar -->
+          <button type="button" class="num-key key-zero" data-digit="0">
+            <span class="key-num">0</span>
+            <span class="key-note">Grave</span>
+          </button>
+          <button type="button" id="btn-reset" class="num-key key-reset" title="Recomeçar tentativa (Esc)">
+            <span class="reset-icon">↺</span>
+            <span class="key-note">Zerar</span>
+          </button>
+        </div>
+        <p class="keyboard-hint">No PC, digite direto no teclado numérico físico. No celular, toque nas teclas acima.</p>
+      </section>
+    </main>
+
+    <!-- ABA 2: COLINHA (REFERÊNCIA COLORIDA) -->
+    <section id="panel-cheat" class="panel" role="tabpanel" aria-labelledby="tab-cheat" hidden>
+      <div class="cheat-controls">
+        <div class="cheat-intro">
+          <div class="cheat-pi-head">
+            <span class="cheat-prefix">π = 3,</span>
+            <span class="cheat-sub">Toque num número para ouvir, em ▶ para tocar a linha, ou em 🎯 para treinar dali!</span>
+          </div>
+          <div class="limit-selector" role="group" aria-label="Quantidade de casas decimais">
+            <button type="button" class="limit-btn active" data-limit="100">100</button>
+            <button type="button" class="limit-btn" data-limit="250">250</button>
+            <button type="button" class="limit-btn" data-limit="500">500</button>
+            <button type="button" class="limit-btn" data-limit="1000">1000</button>
+          </div>
+        </div>
+
+        <!-- Legenda rápida de cores e sons 0-9 -->
+        <div id="color-legend" class="color-legend" aria-label="Legenda de cores e sons dos dígitos"></div>
+      </div>
+
+      <!-- Grade das casas decimais coloridas -->
+      <div id="cheat-rows" class="cheat-rows"></div>
+    </section>
+  </div>
+
+  <script src="pi-digits.js?v=4"></script>
+  <script src="audio.js?v=4"></script>
+  <script src="app.js?v=4"></script>
+</body>
+</html>
