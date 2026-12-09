@@ -479,7 +479,7 @@
     });
 
     btn.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
+      if (e.key === ' ') {
         e.preventDefault();
         flashKeyVisual(btn);
         handleDigitInput(digit);
@@ -516,8 +516,14 @@
       return;
     }
 
-    if (e.key === 'Escape' && activeTab === 'practice') {
+    if (
+      activeTab === 'practice' &&
+      (e.key === 'Escape' || e.key === 'Enter' || e.key === 'Delete' || e.code === 'NumpadDecimal')
+    ) {
       e.preventDefault();
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
       flashKeyVisual(btnReset);
       resetSequence(true);
       return;
