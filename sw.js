@@ -1,11 +1,11 @@
-const CACHE_NAME = 'pi-trainer-v5';
+const CACHE_NAME = 'pi-trainer-v6';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=5',
-  './pi-digits.js?v=5',
-  './audio.js?v=5',
-  './app.js?v=5',
+  './styles.css?v=6',
+  './pi-digits.js?v=6',
+  './audio.js?v=6',
+  './app.js?v=6',
   './manifest.json',
   './icon.svg'
 ];

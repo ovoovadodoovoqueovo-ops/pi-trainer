@@ -607,35 +607,74 @@ body {
 [data-digit="8"], .d-8 { background: var(--c8); color: var(--t8); --key-shadow: var(--s8); }
 [data-digit="9"], .d-9 { background: var(--c9); color: var(--t9); --key-shadow: var(--s9); }
 
-/* Teclado Numérico Estilo Teclado Físico de PC (Numpad) */
+/* Teclado Numérico Estilo Teclado Físico de PC (Numpad) — compacto e ergonômico */
 .numpad-wrapper {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 6px;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 4px;
 }
 
 .numpad-grid {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(4, minmax(60px, 1fr));
-  gap: 10px;
   background: #0d101b;
   border: 2px solid #232a42;
-  border-radius: 20px;
-  padding: 12px;
+  border-radius: 18px;
   box-shadow:
     inset 0 2px 6px rgba(0, 0, 0, 0.6),
-    0 12px 28px rgba(0, 0, 0, 0.45);
-  max-height: 410px;
-  flex: 1;
+    0 10px 24px rgba(0, 0, 0, 0.45);
+  transition: max-width 0.16s ease, padding 0.16s ease;
+}
+
+/* Alinhamento horizontal para digitar confortável com 1 mão ou 2 mãos */
+.numpad-grid.align-center {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.numpad-grid.align-left {
+  margin-left: 4px;
+  margin-right: auto;
+}
+
+.numpad-grid.align-right {
+  margin-left: auto;
+  margin-right: 4px;
+}
+
+/* Tamanho P: ultra-compacto para 1 polegar sem esticar o dedo */
+.numpad-grid.size-sm {
+  max-width: 204px;
+  grid-template-rows: repeat(4, 42px);
+  gap: 6px;
+  padding: 8px;
+  border-radius: 16px;
+}
+
+/* Tamanho M: compacto ergonômico (padrão no celular) */
+.numpad-grid.size-md {
+  max-width: 244px;
+  grid-template-rows: repeat(4, 48px);
+  gap: 7px;
+  padding: 9px;
+}
+
+/* Tamanho G: maior (padrão no PC) */
+.numpad-grid.size-lg {
+  max-width: 316px;
+  grid-template-rows: repeat(4, 56px);
+  gap: 9px;
+  padding: 11px;
 }
 
 .num-key {
   position: relative;
   border: none;
-  border-radius: 14px;
+  border-radius: 11px;
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
@@ -644,10 +683,10 @@ body {
   align-items: center;
   justify-content: center;
   box-shadow:
-    0 6px 0 var(--key-shadow, #1e293b),
-    0 8px 14px rgba(0, 0, 0, 0.4),
+    0 4px 0 var(--key-shadow, #1e293b),
+    0 6px 10px rgba(0, 0, 0, 0.36),
     inset 0 1px 1px rgba(255, 255, 255, 0.45);
-  transition: transform 0.05s ease, box-shadow 0.05s ease, filter 0.08s ease;
+  transition: transform 0.04s ease, box-shadow 0.04s ease, filter 0.08s ease;
 }
 
 .num-key:hover {
@@ -656,10 +695,10 @@ body {
 
 .num-key:active,
 .num-key.pressed {
-  transform: translateY(5px);
+  transform: translateY(3px);
   box-shadow:
     0 1px 0 var(--key-shadow, #1e293b),
-    0 2px 6px rgba(0, 0, 0, 0.35),
+    0 2px 5px rgba(0, 0, 0, 0.35),
     inset 0 1px 1px rgba(255, 255, 255, 0.35);
   filter: brightness(1.12);
 }
@@ -675,39 +714,108 @@ body {
 }
 
 .key-num {
-  font-size: clamp(1.55rem, 4.5vh, 2.1rem);
+  font-size: 1.42rem;
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.02em;
 }
 
+.numpad-grid.size-sm .key-num {
+  font-size: 1.24rem;
+}
+
+.numpad-grid.size-lg .key-num {
+  font-size: 1.65rem;
+}
+
 .reset-icon {
-  font-size: 1.5rem;
+  font-size: 1.32rem;
   font-weight: 900;
   line-height: 1;
 }
 
+.numpad-grid.size-sm .reset-icon {
+  font-size: 1.15rem;
+}
+
 .key-note {
-  font-size: 0.70rem;
+  font-size: 0.60rem;
   font-weight: 800;
   opacity: 0.84;
-  margin-top: 3px;
+  margin-top: 2px;
   letter-spacing: 0.01em;
+}
+
+.numpad-grid.size-sm .key-note {
+  font-size: 0.52rem;
+  margin-top: 1px;
+}
+
+.numpad-grid.size-lg .key-note {
+  font-size: 0.68rem;
+  margin-top: 3px;
 }
 
 .tactile-bump {
   position: absolute;
-  bottom: 5px;
-  width: 18px;
-  height: 3px;
+  bottom: 3px;
+  width: 14px;
+  height: 2.5px;
   border-radius: 99px;
   background: currentColor;
   opacity: 0.55;
 }
 
+/* Barra de ajuste ergonômico (Tamanho P/M/G + Lado) */
+.pad-ergonomics {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.ergo-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  padding: 3px 5px;
+}
+
+.ergo-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-right: 2px;
+}
+
+.ergo-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  min-width: 26px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.ergo-btn.active {
+  background: var(--bg-card-alt);
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
 .keyboard-hint {
   text-align: center;
-  font-size: 0.73rem;
+  font-size: 0.70rem;
   color: var(--text-muted);
 }
 
@@ -913,15 +1021,10 @@ body {
 @media (max-width: 440px) {
   .app-shell {
     padding: 6px 8px 8px;
-    gap: 7px;
+    gap: 6px;
   }
   .brand-text {
     display: none;
-  }
-  .numpad-grid {
-    gap: 8px;
-    padding: 9px;
-    grid-template-rows: repeat(4, minmax(54px, 1fr));
   }
   .cheat-digit {
     width: 23px;

@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div class="app-shell">
@@ -110,7 +110,7 @@
 
       <!-- Teclado numérico no formato de teclado físico de computador (Numpad: 7-8-9 em cima) -->
       <section class="numpad-wrapper" aria-label="Teclado numérico estilo PC">
-        <div class="numpad-grid">
+        <div id="numpad-grid" class="numpad-grid size-md align-center">
           <!-- Linha superior: 7 8 9 -->
           <button type="button" class="num-key" data-digit="7">
             <span class="key-num">7</span>
@@ -164,7 +164,24 @@
             <span class="key-note">Zerar</span>
           </button>
         </div>
-        <p class="keyboard-hint">No PC, digite no teclado numérico (Enter ou Del para zerar). No celular, toque nas teclas.</p>
+
+        <!-- Ajuste ergonômico de tamanho (P/M/G) e posição (Esquerda/Centro/Direita) para não cansar a mão -->
+        <div class="pad-ergonomics" aria-label="Tamanho e posição do teclado">
+          <div class="ergo-group" role="group" aria-label="Tamanho do teclado">
+            <span class="ergo-label">Tamanho:</span>
+            <button type="button" class="ergo-btn" data-pad-size="sm" title="Pequeno (ótimo para 1 polegar)">P</button>
+            <button type="button" class="ergo-btn" data-pad-size="md" title="Médio compacto">M</button>
+            <button type="button" class="ergo-btn" data-pad-size="lg" title="Grande">G</button>
+          </div>
+          <div class="ergo-group" role="group" aria-label="Posição horizontal do teclado">
+            <span class="ergo-label">Lado:</span>
+            <button type="button" class="ergo-btn" data-pad-align="left" title="Encostar à esquerda">◀</button>
+            <button type="button" class="ergo-btn" data-pad-align="center" title="Centralizado">●</button>
+            <button type="button" class="ergo-btn" data-pad-align="right" title="Encostar à direita">▶</button>
+          </div>
+        </div>
+
+        <p class="keyboard-hint">No PC, digite no teclado numérico (Enter ou Del para zerar). No celular, ajuste P/M/G e o lado acima.</p>
       </section>
     </main>
 
@@ -193,8 +210,8 @@
     </section>
   </div>
 
-  <script src="pi-digits.js?v=5"></script>
-  <script src="audio.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <script src="pi-digits.js?v=6"></script>
+  <script src="audio.js?v=6"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

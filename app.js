@@ -66,7 +66,46 @@
   const colorLegendEl = document.getElementById('color-legend');
   const cheatRowsEl = document.getElementById('cheat-rows');
   const limitBtns = document.querySelectorAll('.limit-btn');
+  const numpadGridEl = document.getElementById('numpad-grid');
   const numKeys = document.querySelectorAll('.num-key[data-digit]');
+  const padSizeBtns = document.querySelectorAll('[data-pad-size]');
+  const padAlignBtns = document.querySelectorAll('[data-pad-align]');
+
+  // Ergonomia do teclado (no celular inicia compacto 'md' por padrão; no PC 'lg')
+  const defaultPadSize = window.innerWidth <= 600 ? 'md' : 'lg';
+  let padSize = localStorage.getItem('pi_trainer_pad_size') || defaultPadSize;
+  let padAlign = localStorage.getItem('pi_trainer_pad_align') || 'center';
+
+  function applyPadErgonomics() {
+    if (!numpadGridEl) return;
+    numpadGridEl.classList.remove('size-sm', 'size-md', 'size-lg', 'align-left', 'align-center', 'align-right');
+    numpadGridEl.classList.add(`size-${padSize}`, `align-${padAlign}`);
+
+    padSizeBtns.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.padSize === padSize);
+    });
+    padAlignBtns.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.padAlign === padAlign);
+    });
+  }
+
+  padSizeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      padSize = btn.dataset.padSize;
+      localStorage.setItem('pi_trainer_pad_size', padSize);
+      applyPadErgonomics();
+      btn.blur();
+    });
+  });
+
+  padAlignBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      padAlign = btn.dataset.padAlign;
+      localStorage.setItem('pi_trainer_pad_align', padAlign);
+      applyPadErgonomics();
+      btn.blur();
+    });
+  });
 
   // ================= CRONÔMETRO =================
 
@@ -700,6 +739,7 @@
   });
 
   // Inicialização
+  applyPadErgonomics();
   syncSoundControls();
   applyPracticeMode('challenge');
 
